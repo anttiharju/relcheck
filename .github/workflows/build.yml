@@ -63,16 +63,16 @@ jobs:
       - name: Documentation
         uses: $/.github/actions/release/documentation
 
-      - name: Lock release immutability
-        env:
-          GH_TOKEN: ${{ github.token }}
-          tag: "v${{ needs.plan.outputs.version }}"
-        run: |
-          gh release edit "$tag" --draft=false
-
       - name: relcheck-action
         uses: $/.github/actions/release/action
         with:
           version: ${{ needs.plan.outputs.version }}
           anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
+
+      - name: Lock release immutability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          tag: "v${{ needs.plan.outputs.version }}"
+        run: |
+          gh release edit "$tag" --draft=false
