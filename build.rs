@@ -17,10 +17,10 @@ fn watch_git_path(path: &str) -> String {
     path
 }
 
-fn main() {
-    if let Some(timestamp) = option_env!("NIX_BUILD_TIME") {
-        println!("cargo::rustc-env=BUILD_TIME={timestamp}");
-        return;
+fn commit_time() -> String {
+    if !std::path::Path::new(".git").exists() {
+        println!("cargo::rerun-if-changed=COMMIT_TIME");
+        return fs::read_to_string("COMMIT_TIME").expect("Source archives must include COMMIT_TIME");
     }
 
     // A commit on the current branch changes its ref, not HEAD.
@@ -28,6 +28,12 @@ fn main() {
     if let Some(branch) = head.trim_end().strip_prefix("ref: ") {
         watch_git_path(branch);
     }
-    let timestamp = git(&["show", "-s", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%cd", "HEAD"]);
+    git(&["show", "-s", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%cd", "HEAD"])
+}
+
+fn main() {
+    let timestamp = commit_time();
+    let timestamp = timestamp.trim_end();
+    assert!(!timestamp.is_empty() && !timestamp.contains('\n'), "Expected one source commit timestamp");
     println!("cargo::rustc-env=BUILD_TIME={timestamp}");
 }
