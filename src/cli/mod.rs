@@ -27,7 +27,7 @@ pub fn run(name: &str, mut args: impl Iterator<Item = String>) -> ExitCode {
                 Some(path) => directory = path,
                 None => mode = Mode::Usage,
             },
-            "version" | "-v" | "--version" => mode = Mode::Version,
+            "version" | "-v" | "-V" | "--version" => mode = Mode::Version,
             "all" => mode = Mode::All,
             _ => {
                 mode = Mode::Files;
@@ -47,13 +47,7 @@ pub fn run(name: &str, mut args: impl Iterator<Item = String>) -> ExitCode {
             return ExitCode::from(3);
         }
         Mode::Version => {
-            println!(
-                "{name} has version {} built with {} from {} on {}",
-                env!("CARGO_PKG_VERSION"),
-                env!("COMPILER"),
-                option_env!("REVISION").unwrap_or("unknown"),
-                option_env!("COMMIT_DATE").unwrap_or("unknown")
-            );
+            println!("{name} {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         Mode::All => files = tracked_markdown(),

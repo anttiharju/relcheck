@@ -19,7 +19,6 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       nur-anttiharju,
       fenix,
@@ -62,7 +61,6 @@
         [
           action-validator
           actionlint
-          anttiharju.compare-changes
           anttiharju.relcheck
           curl.bin
           editorconfig-checker
