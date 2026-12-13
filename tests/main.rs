@@ -1,6 +1,14 @@
 use assert_cmd::{Command, cargo::cargo_bin_cmd};
 use std::{fs, path::Path};
 
+#[test]
+fn version_includes_build_time() {
+    let expected = concat!("relcheck ", env!("CARGO_PKG_VERSION"), " built on ", env!("BUILD_TIME"), "\n");
+    for flag in ["version", "-v", "-V", "--version"] {
+        relcheck().arg(flag).assert().success().stdout(expected).stderr("");
+    }
+}
+
 fn relcheck() -> Command {
     let mut cmd = cargo_bin_cmd!("relcheck");
     for key in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {

@@ -22,6 +22,7 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoBuildFlags = [ "--all-features" ];
+  env.NIX_BUILD_TIME = "${PKG_TIME}";
   nativeCheckInputs = [ gitMinimal ];
 
   postPatch = ''

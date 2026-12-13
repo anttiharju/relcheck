@@ -6,7 +6,6 @@ repository = "https://github.com/anttiharju/relcheck"
 readme = "docs/README.md"
 name = "relcheck"
 edition = "2024"
-build = "src/build.rs"
 publish = false
 
 [dependencies]

@@ -22,6 +22,9 @@ brew update && brew upgrade relcheck
 
 ## Usage
 
+`-V` and `--version` show the version and UTC build time.
+The NUR package uses the source commit time instead.
+
 Using defaults inside a Git repository
 
 ```sh
