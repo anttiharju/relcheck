@@ -53,11 +53,6 @@ jobs:
           anttiharju-bot-id: ${{ vars.ANTTIHARJU_BOT_ID }}
           anttiharju-bot-private-key: ${{ secrets.ANTTIHARJU_BOT_PRIVATE_KEY }}
 
-      - name: crates.io
-        uses: $/.github/actions/release/crate
-        with:
-          version: ${{ needs.plan.outputs.version }}
-
       - name: Homebrew tap
         uses: $/.github/actions/release/homebrew-tap
         with:
