@@ -87,8 +87,6 @@ fi
 cd -P "$pkg"
 # shellcheck source=/dev/null
 source "values.cache"
-filename="$PKG_FILENAME"
-ext="$PKG_EXTENSION"
 [[ "$output" == /* ]] || output="$repo_root/$output"
 mkdir -p "$output"
 if [[ "$pkg" == relcheck-action ]]; then
@@ -99,7 +97,7 @@ if [[ "$pkg" == relcheck-action ]]; then
   cp "$repo_root/LICENSE" "$output/"
   exit 0
 fi
-envsubst -i "template.$ext" -no-unset -no-empty > "$output/$filename.$ext"
+envsubst -i "template.$PKG_EXTENSION" -no-unset -no-empty > "$output/$PKG_FILENAME.$PKG_EXTENSION"
 if [[ "$pkg" == nur-packages ]]; then
   cp "$repo_root/Cargo.lock" "$repo_root/LICENSE" "$output/"
 fi

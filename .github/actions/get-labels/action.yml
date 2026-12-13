@@ -19,8 +19,6 @@ runs:
               edges {
                 node {
                   ... on PullRequest {
-                    number
-                    title
                     labels(first: 10) {
                       nodes {
                         name

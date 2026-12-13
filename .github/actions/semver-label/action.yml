@@ -82,7 +82,6 @@ runs:
         GH_TOKEN: ${{ github.token }}
       run: |
         version=$(gh release view --json name -q '.name' 2>/dev/null || echo '0.0.0')
-        echo "version=$version" >> "$GITHUB_OUTPUT"
 
         major="$(echo "$version" | cut -d. -f1)"
         minor="$(echo "$version" | cut -d. -f2)"
@@ -126,6 +125,3 @@ outputs:
   version:
     description: "Next semantic version"
     value: "${{ steps.bump.outputs.version }}"
-  type:
-    description: "Type of semantic version bump"
-    value: ${{ steps.release.outputs.type }}

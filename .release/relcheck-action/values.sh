@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo 'export PKG_FILENAME=action'
-echo 'export PKG_EXTENSION=yml'
 printf 'export PKG_VERSION=%q\n' "$VERSION"
 printf 'export PKG_MAJOR_VERSION=%q\n' "${VERSION%%.*}"
 
