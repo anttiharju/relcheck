@@ -53,10 +53,10 @@ on:
 jobs:
   validate:
     name: Validate
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: relcheck
         uses: anttiharju/relcheck-action@v2
@@ -92,10 +92,6 @@ pre-commit:
     - name: relcheck
       run: relcheck all
 ```
-
-## Stargazers over time
-
-[![Stargazers over time](https://starchart.cc/anttiharju/relcheck.svg?variant=adaptive)](https://starchart.cc/anttiharju/relcheck)
 
 ## Why
 
