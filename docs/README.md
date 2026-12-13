@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: relcheck
-        uses: anttiharju/relcheck-action@v1
+        uses: anttiharju/relcheck-action@v2
 ```
 
 ## Integrations
