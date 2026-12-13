@@ -94,8 +94,8 @@ mkdir -p "$output"
 if [[ "$pkg" == relcheck-action ]]; then
   envsubst -i action.yml -no-unset -no-empty > "$output/action.yml"
   envsubst -i README.md -no-unset -no-empty > "$output/README.md"
-  mkdir -p "$output/scripts"
-  cp -p scripts/*.sh "$output/scripts/"
+  mkdir -p "$output/steps"
+  cp -p steps/*.sh "$output/steps/"
   cp "$repo_root/LICENSE" "$output/"
   exit 0
 fi
