@@ -4,12 +4,6 @@ inputs:
   version:
     description: "Version to release"
     required: true
-  anttiharju-bot-id:
-    description: "GitHub App ID for anttiharju[bot]"
-    required: true
-  anttiharju-bot-private-key:
-    description: "GitHub App private key for anttiharju[bot]"
-    required: true
 runs:
   using: "composite"
   steps:
@@ -19,32 +13,42 @@ runs:
         tag: "v${{ inputs.version }}"
       run: |
         git tag "$tag"
-    - name: Create darwin-arm64 archive
+    - name: Patch Cargo.toml version
       shell: sh
       env:
-        version: ${{ inputs.version }}
+        tag: "v${{ inputs.version }}"
       run: |
-        .release/archive.sh "$version" darwin arm64
-    - name: Create linux-arm64 archive
+        version="${tag#v}"
+        toml set Cargo.toml package.version "$version" > Cargo.toml.tmp && mv Cargo.toml.tmp Cargo.toml
+        cargo update --package "${GITHUB_REPOSITORY#*/}"
+    - name: Create aarch64-apple-darwin archive
       shell: sh
       env:
-        version: ${{ inputs.version }}
+        VERSION: ${{ inputs.version }}
       run: |
-        .release/archive.sh "$version" linux arm64
-    - name: Create linux-amd64 archive
+        .release/build.sh aarch64-apple-darwin
+    - name: Create aarch64-unknown-linux-musl archive
       shell: sh
       env:
-        version: ${{ inputs.version }}
+        VERSION: ${{ inputs.version }}
       run: |
-        .release/archive.sh "$version" linux amd64
+        .release/build.sh aarch64-unknown-linux-musl
+    - name: Create x86_64-unknown-linux-musl archive
+      shell: sh
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        .release/build.sh x86_64-unknown-linux-musl
     - name: Release
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
+        version: ${{ inputs.version }}
         title: ${{ inputs.version }}
         tag: "v${{ inputs.version }}"
+        repository: ${{ github.event.repository.name }}
       run: |
         git reset --hard && git clean -df
         git push origin "$tag"
         gh release create "$tag" --title="$title" --generate-notes --draft
-        find . -maxdepth 1 -name '${{ github.event.repository.name }}-*.tar.gz' -exec gh release upload "$tag" {} \;
+        gh release upload "$tag" $repository-*.tar.gz

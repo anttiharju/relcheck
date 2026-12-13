@@ -1,0 +1,19 @@
+[package]
+license = "MIT"
+description = "Check relative links and anchors in Markdown files"
+homepage = "https://anttiharju.dev/relcheck/"
+repository = "https://github.com/anttiharju/relcheck"
+readme = "docs/README.md"
+name = "relcheck"
+edition = "2024"
+build = "src/build.rs"
+include = ["src/**", "tests/**", "docs/**"]
+
+[dependencies]
+path-clean = "1"
+regex = "1"
+signal-hook = "0.4"
+
+[dev-dependencies]
+assert_cmd = "2.2"
+tempfile = "3"

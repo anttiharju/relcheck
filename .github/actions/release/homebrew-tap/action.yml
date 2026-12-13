@@ -5,7 +5,7 @@ inputs:
     description: "Version to release"
     required: true
   anttiharju-bot-id:
-    description: "GitHub App ID for anttiharju[bot]"
+    description: "GitHub App client ID for anttiharju[bot]"
     required: true
   anttiharju-bot-private-key:
     description: "GitHub App private key for anttiharju[bot]"
@@ -15,29 +15,35 @@ runs:
   steps:
     - name: Generate commit token
       id: generate-token
-      uses: actions/create-github-app-token@v2
+      uses: actions/create-github-app-token@v3
       with:
-        app-id: ${{ inputs.anttiharju-bot-id }}
+        client-id: ${{ inputs.anttiharju-bot-id }}
         private-key: ${{ inputs.anttiharju-bot-private-key }}
         repositories: homebrew-tap
+        permission-contents: write
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: anttiharju/homebrew-tap
         token: ${{ steps.generate-token.outputs.token }}
-        path: homebrew-tap
+        path: release-homebrew-tap
+        persist-credentials: true
     - name: Render Brew formula
       shell: sh
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        .release/render.sh brew --output homebrew-tap/Formula
+        .release/render.sh homebrew-tap --output release-homebrew-tap/Formula
     - name: Commit changes
-      uses: ./.github/actions/commit-changes
+      uses: $/.github/actions/commit-changes
       with:
-        working-directory: homebrew-tap
-        committer: ${{ github.actor }}
+        author: anttiharju[bot]
+        committer: anttiharju[bot]
+        working-directory: release-homebrew-tap
         message: |
           ${{ github.event.repository.name }} ${{ inputs.version }}
-
-          https://github.com/${{ github.repository }}/blob/${{ github.sha }}/.github/workflows/release.yml
+    - if: always()
+      name: Cleanup
+      shell: sh
+      run: |
+        rm -rf release-homebrew-tap
