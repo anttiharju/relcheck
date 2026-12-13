@@ -165,12 +165,28 @@ jobs:
         name: Cache
         uses: $/.github/actions/cache
 
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-apple-darwin
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-unknown-linux-musl
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push' )
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target x86_64-unknown-linux-musl
+
+      - if: steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push'
+        name: Render relcheck-action with the compiled binaries
+        id: render
+        env:
+          RELEASE_VERSION: 0.0.0
+          CHECKSUM_MODE: local
+          CARGO_PROFILE: debug
+        run: |
+          .release/render.sh relcheck-action
+          directory="$RUNNER_TEMP/anttiharju/relcheck/$RELEASE_VERSION"
+          mkdir -p "$directory"
+          cp target/x86_64-unknown-linux-musl/debug/relcheck "$directory/"
+      - if: steps.render.outcome == 'success'
+        name: Test relcheck-action
+        uses: ./.release/relcheck-action/.output # zizmor: ignore[self-repository] The previous step generates this action.
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         run: cargo test --all-features

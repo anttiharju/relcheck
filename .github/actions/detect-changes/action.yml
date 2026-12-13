@@ -39,6 +39,8 @@ runs:
       with:
         paths: |
           .release/build.sh
+          .release/relcheck-action/**
+          .github/actions/release/action/**
           flake.lock
           flake.nix
         changes: ${{ inputs.changes }}

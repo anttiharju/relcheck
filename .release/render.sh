@@ -39,12 +39,12 @@ infer_repository() {
 # Setup env
 tag="$(git for-each-ref --sort=-creatordate --count=1 --format='%(refname:strip=2)' refs/tags)"
 export TAG="${tag:-v0.0.0}"
-export VERSION="${TAG#v}"
+export VERSION="${RELEASE_VERSION:-${TAG#v}}"
 export CHECKSUM_MODE="${CHECKSUM_MODE:-}"
 if [[ -z "$CHECKSUM_MODE" && -z "$tag" ]]; then
   CHECKSUM_MODE=bootstrap
 fi
-if [[ "$CHECKSUM_MODE" = local ]]; then
+if [[ "$CHECKSUM_MODE" = local || "$pkg" == relcheck-action ]]; then
   export NO_CACHE=1
 fi
 if [[ -z "${GITHUB_SHA:-}" ]]; then
@@ -91,6 +91,14 @@ filename="$PKG_FILENAME"
 ext="$PKG_EXTENSION"
 [[ "$output" == /* ]] || output="$repo_root/$output"
 mkdir -p "$output"
+if [[ "$pkg" == relcheck-action ]]; then
+  envsubst -i action.yml -no-unset -no-empty > "$output/action.yml"
+  envsubst -i README.md -no-unset -no-empty > "$output/README.md"
+  mkdir -p "$output/scripts"
+  cp -p scripts/*.sh "$output/scripts/"
+  cp "$repo_root/LICENSE" "$output/"
+  exit 0
+fi
 envsubst -i "template.$ext" -no-unset -no-empty > "$output/$filename.$ext"
 if [[ "$pkg" == nur-packages ]]; then
   cp "$repo_root/Cargo.lock" "$repo_root/LICENSE" "$output/"
