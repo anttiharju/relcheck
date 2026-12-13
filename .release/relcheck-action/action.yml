@@ -1,4 +1,4 @@
-name: relcheck
+name: relcheck-action
 description: "Find broken relative links in Markdown files that Git tracks."
 author: "Antti Harju"
 branding:
