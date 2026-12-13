@@ -21,6 +21,7 @@ updates:
     directories:
       - "/"
       - "/.github/actions/*"
+      - "/.release/relcheck-action"
     patterns:
       - "*"
     ignore:

@@ -4,16 +4,7 @@
 
 ## Why
 
-1. Documentation is useful; documentation with broken relative links is less so.
-2. `mkdocs build --strict` is too strict, can not check files outside of `docs/` directory.
-3. Other existing tools I found were too slow, taking up to 10 seconds. This tool typically runs in milliseconds:
-
-```sh
-$ hyperfine "relcheck all"
-Benchmark 1: relcheck all
-  Time (mean ± σ):       7.2 ms ±   0.5 ms    [User: 3.8 ms, System: 3.2 ms]
-  Range (min … max):     6.5 ms …   9.7 ms    286 runs
-```
+`relcheck` finds broken relative links in Markdown files. It also finds links to files outside `docs/` and validates headings and line numbers.
 
 ## Installation
 
@@ -75,16 +66,15 @@ jobs:
 
 ### VS Code
 
-The reported broken links such as `dist/brew/README.md:5:19` are clickable in the intergrated terminal when holding ctrl/cmd. It will bring you right to where the ^ indicator points:
+In the VS Code terminal, Ctrl-click the `file:line:column` location to open the broken link in the editor.
+On macOS, use Command-click.
 
 ```sh
-$ relcheck all
-dist/brew/README.md:5:19: broken relative link (file not found):
-- [`values.bash`](./values.sh) is required by the [render-template](https://github.com/anttiharju/actions/tree/v1/render-template) action.
-                  ^
+$ relcheck all
+README.md:5:9: broken relative link (target not found):
+[Guide](./guide.md)
+        ^
 ```
-
-The `file:line:column` link syntax is the same one that golangci-lint uses.
 
 ### Git pre-commit hook (via Lefthook)
 

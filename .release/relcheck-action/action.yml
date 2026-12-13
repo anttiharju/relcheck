@@ -36,7 +36,6 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: "$PKG_VERSION"
-        LEGACY: "$PKG_LEGACY"
         TARGET: ${{ steps.target.outputs.triple }}
       run: |
         "$$GITHUB_ACTION_PATH/scripts/install.sh"
