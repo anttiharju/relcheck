@@ -25,7 +25,6 @@ rustPlatform.buildRustPackage rec {
   nativeCheckInputs = [ gitMinimal ];
 
   postPatch = ''
-    echo '${PKG_TIME}' > COMMIT_TIME
     substituteInPlace Cargo.toml --replace-fail \
       $'[package]\n' \
       $'[package]\nversion = "$${version}"\n'

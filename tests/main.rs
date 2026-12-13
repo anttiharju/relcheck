@@ -2,8 +2,8 @@ use assert_cmd::{Command, cargo::cargo_bin_cmd};
 use std::{fs, path::Path};
 
 #[test]
-fn version_includes_commit_time() {
-    let expected = concat!("relcheck ", env!("CARGO_PKG_VERSION"), " built on ", env!("BUILD_TIME"), "\n");
+fn version() {
+    let expected = concat!("relcheck ", env!("CARGO_PKG_VERSION"), "\n");
     for flag in ["version", "-v", "-V", "--version"] {
         relcheck().arg(flag).assert().success().stdout(expected).stderr("");
     }

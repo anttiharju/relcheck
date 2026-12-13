@@ -22,7 +22,7 @@ brew update && brew upgrade relcheck
 
 ## Usage
 
-`-V` and `--version` show the version and the UTC timestamp of the latest source commit.
+`-V` and `--version` show the program name and the version.
 
 Using defaults inside a Git repository
 

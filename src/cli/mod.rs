@@ -47,7 +47,7 @@ pub fn run(name: &str, mut args: impl Iterator<Item = String>) -> ExitCode {
             return ExitCode::from(3);
         }
         Mode::Version => {
-            println!("{name} {} built on {}", env!("CARGO_PKG_VERSION"), env!("BUILD_TIME"));
+            println!("{name} {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         Mode::All => files = tracked_markdown(),
