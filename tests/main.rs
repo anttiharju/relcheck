@@ -1,14 +1,6 @@
 use assert_cmd::{Command, cargo::cargo_bin_cmd};
 use std::{fs, path::Path};
 
-#[test]
-fn version() {
-    let expected = concat!("relcheck ", env!("CARGO_PKG_VERSION"), "\n");
-    for flag in ["version", "-v", "-V", "--version"] {
-        relcheck().arg(flag).assert().success().stdout(expected).stderr("");
-    }
-}
-
 fn relcheck() -> Command {
     let mut cmd = cargo_bin_cmd!("relcheck");
     for key in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {

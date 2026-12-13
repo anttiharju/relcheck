@@ -22,8 +22,6 @@ brew update && brew upgrade relcheck
 
 ## Usage
 
-`-V` and `--version` show the program name and the version.
-
 Using defaults inside a Git repository
 
 ```sh
