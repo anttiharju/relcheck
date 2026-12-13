@@ -14,7 +14,7 @@ if [[ -z "$pkg" ]] || [[ ! -d "$pkg" ]]; then
 fi
 
 # Parse flags
-output=".release/$pkg"
+output=".release/$pkg/.output"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-cache) export NO_CACHE=1; shift ;;
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-mock_github_actions_env() {
+infer_repository() {
   #remote_url=https://example.com/owner/repository.git
   #remote_url=git@example.com:owner/repository.git
   remote_url="$(git remote get-url origin)"
@@ -34,20 +34,25 @@ mock_github_actions_env() {
 
   repo="$(basename --suffix .git "$remote_url")"
   export GITHUB_REPOSITORY="$owner/$repo"
-
-  if [[ "$TAG" = "v0.0.0" ]]; then
-    rev="$(gh api "repos/$GITHUB_REPOSITORY/commits/HEAD" --jq '.sha')"
-  else
-    rev="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq '.object.sha')"
-  fi
-  export GITHUB_SHA="$rev"
 }
 
 # Setup env
-tag="$(git tag --sort=-creatordate | head -n1)"
-tag="${tag:-v0.0.0}"
-export TAG="$tag" # also supplied by CI
-[[ -z "${GITHUB_REPOSITORY:-}" ]] && mock_github_actions_env
+tag="$(git for-each-ref --sort=-creatordate --count=1 --format='%(refname:strip=2)' refs/tags)"
+export TAG="${tag:-v0.0.0}"
+export VERSION="${TAG#v}"
+export CHECKSUM_MODE="${CHECKSUM_MODE:-}"
+if [[ -z "$CHECKSUM_MODE" && -z "$tag" ]]; then
+  CHECKSUM_MODE=bootstrap
+fi
+if [[ "$CHECKSUM_MODE" = local ]]; then
+  export NO_CACHE=1
+fi
+if [[ -z "${GITHUB_SHA:-}" ]]; then
+  GITHUB_SHA="$(git rev-parse "${tag:-HEAD}^{commit}")"
+  export GITHUB_SHA
+fi
+
+[[ -z "${GITHUB_REPOSITORY:-}" ]] && infer_repository
 
 # Paths
 cache="$pkg/values.cache"
@@ -72,20 +77,21 @@ fi
 
 # Render
 calculate_key "$pkg" > "$cache_key"
-if [[ -f "$cache" && -z "${NO_CACHE:-}" ]]; then
+if [[ -f "$cache" && -z "${NO_CACHE:-}" && ! "$pkg/values.sh" -nt "$cache" ]]; then
   cat "$cache"
 else
   # shellcheck source=/dev/null
   source "$pkg/values.sh" | tee "$cache"
 fi
 
-cd "$pkg"
+cd -P "$pkg"
 # shellcheck source=/dev/null
 source "values.cache"
 filename="$PKG_FILENAME"
 ext="$PKG_EXTENSION"
-mkdir -p "$repo_root/$output"
-envsubst -i "template.$ext" -no-unset -no-empty > "$repo_root/$output/$filename.$ext"
-if [[ "$output" == ".release/$pkg" ]]; then
-  cp "$repo_root/$output/template.$ext" "$repo_root/$output/$filename.tpl.$ext" # easier to visually diff two gitignored files
+[[ "$output" == /* ]] || output="$repo_root/$output"
+mkdir -p "$output"
+envsubst -i "template.$ext" -no-unset -no-empty > "$output/$filename.$ext"
+if [[ "$pkg" == nur-packages ]]; then
+  cp "$repo_root/Cargo.lock" "$repo_root/LICENSE" "$output/"
 fi

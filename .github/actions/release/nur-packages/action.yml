@@ -5,7 +5,7 @@ inputs:
     description: "Version to release"
     required: true
   anttiharju-bot-id:
-    description: "GitHub App ID for anttiharju[bot]"
+    description: "GitHub App client ID for anttiharju[bot]"
     required: true
   anttiharju-bot-private-key:
     description: "GitHub App private key for anttiharju[bot]"
@@ -15,33 +15,42 @@ runs:
   steps:
     - name: Generate commit token
       id: generate-token
-      uses: actions/create-github-app-token@v2
+      uses: actions/create-github-app-token@v3
       with:
-        app-id: ${{ inputs.anttiharju-bot-id }}
+        client-id: ${{ inputs.anttiharju-bot-id }}
         private-key: ${{ inputs.anttiharju-bot-private-key }}
         repositories: nur-packages
+        permission-contents: write
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       with:
         repository: anttiharju/nur-packages
         token: ${{ steps.generate-token.outputs.token }}
-        path: nur-packages
-    - working-directory: nur-packages
+        path: release-nur-packages
+        persist-credentials: true
+    - working-directory: release-nur-packages
       shell: sh
+      env:
+        NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
       run: nix flake update
     - name: Render Nix expression
       shell: sh
       env:
+        NIX_CONFIG: "access-tokens = github.com=${{ github.token }}"
         GH_TOKEN: ${{ github.token }}
-        output: "nur-packages/pkgs/${{ github.event.repository.name }}"
+        output: "release-nur-packages/pkgs/${{ github.event.repository.name }}"
       run: |
-        .release/render.sh nix -o "$output"
+        .release/render.sh nur-packages -o "$output"
     - name: Commit changes
-      uses: ./.github/actions/commit-changes
+      uses: $/.github/actions/commit-changes
       with:
-        working-directory: nur-packages
-        committer: ${{ github.actor }}
+        author: anttiharju[bot]
+        committer: anttiharju[bot]
+        working-directory: release-nur-packages
         message: |
           ${{ github.event.repository.name }} ${{ inputs.version }}
-
-          https://github.com/${{ github.repository }}/blob/${{ github.sha }}/.github/workflows/release.yml
+    - if: always()
+      name: Cleanup
+      shell: sh
+      run: |
+        rm -rf release-nur-packages

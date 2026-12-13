@@ -4,7 +4,7 @@
 
 For a reason a relative link has to be an URL instead and someone decided to introduce static checking by burying the relative link into a comment somewhere nearby the URL actually used in the docs, for example like this:
 
-[../tests/README.md](../tests/README.md)
+[../tests/README.md](https://github.com/anttiharju/relcheck/blob/HEAD/tests/README.md)
 
 ```md
 <!--[../tests/README.md](../tests/README.md) https://anttiharju.dev/relcheck/comment-trick-explained -->
