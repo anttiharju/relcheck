@@ -233,9 +233,10 @@ jobs:
         run: |
           prettier "{*.yml,*.md}" --check
 
-      - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
-        name: Rubocop formula
-        uses: $/.github/actions/rubocop-formula
+      # Restore this step after the first release with Rust target archives.
+      # - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
+      #   name: Rubocop formula
+      #   uses: $/.github/actions/rubocop-formula
 
       - if: always() && !cancelled() && (steps.changed.outputs.shellcheck == 'true' || github.event_name == 'push')
         name: shellcheck
