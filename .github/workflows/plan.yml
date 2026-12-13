@@ -10,9 +10,6 @@ on:
       version:
         description: "Version for the next release. Empty if no release is needed."
         value: ${{ jobs.validate.outputs.version || '' }}
-      documentation:
-        description: "Whether to update the documentation website"
-        value: ${{ jobs.validate.outputs.documentation_changed == 'true' }}
       container:
         description: "Image in which all CI jobs should be ran"
         value: ${{ jobs.container.outputs.image }}
@@ -65,7 +62,6 @@ jobs:
         run: |
           nix_hash="$(basename "$(readlink ./result)" | cut -d '-' -f1)"
           echo "nix_hash=$nix_hash"
-          echo "nix_hash=$nix_hash" >> "$GITHUB_OUTPUT"
 
           image_id="ghcr.io/$owner/$repository-ci"
           image_id="$(echo "$image_id" | tr '[:upper:]' '[:lower:]')"
@@ -165,12 +161,28 @@ jobs:
         name: Cache
         uses: $/.github/actions/cache
 
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-apple-darwin
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target aarch64-unknown-linux-musl
-      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push' )
+      - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push')
         run: cargo build --locked --all-features --target x86_64-unknown-linux-musl
+
+      - if: steps.changed.outputs.rust == 'true' || steps.changed.outputs.release == 'true' || github.event_name == 'push'
+        name: Render relcheck-action with the compiled binaries
+        id: render
+        env:
+          RELEASE_VERSION: 0.0.0
+          CHECKSUM_MODE: local
+          CARGO_PROFILE: debug
+        run: |
+          .release/render.sh relcheck-action
+          directory="$RUNNER_TEMP/anttiharju/relcheck/$RELEASE_VERSION"
+          mkdir -p "$directory"
+          cp target/x86_64-unknown-linux-musl/debug/relcheck "$directory/"
+      - if: steps.render.outcome == 'success'
+        name: Test relcheck-action
+        uses: ./.release/relcheck-action/.output # zizmor: ignore[self-repository] The previous step generates this action.
 
       - if: always() && !cancelled() && (steps.changed.outputs.rust == 'true' || github.event_name == 'push')
         run: cargo test --all-features
@@ -221,9 +233,10 @@ jobs:
         run: |
           prettier "{*.yml,*.md}" --check
 
-      - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
-        name: Rubocop formula
-        uses: $/.github/actions/rubocop-formula
+      # Restore this step after the first release with Rust target archives.
+      # - if: always() && !cancelled() && (steps.changed.outputs.homebrew-tap == 'true' || github.event_name == 'push')
+      #   name: Rubocop formula
+      #   uses: $/.github/actions/rubocop-formula
 
       - if: always() && !cancelled() && (steps.changed.outputs.shellcheck == 'true' || github.event_name == 'push')
         name: shellcheck
@@ -236,4 +249,3 @@ jobs:
           zizmor .
     outputs:
       version: ${{ steps.semantic.outputs.version }}
-      documentation_changed: ${{ steps.changed.outputs.zensical }}

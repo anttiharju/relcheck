@@ -42,9 +42,9 @@ tar_checksum() {
     sha256sum | cut -d ' ' -f1
 }
 
-macos_arm_sha="$(tar_checksum darwin-arm64)"
-linux_arm_sha="$(tar_checksum linux-arm64)"
-linux_x64_sha="$(tar_checksum linux-amd64)"
+macos_arm_sha="$(tar_checksum aarch64-apple-darwin)"
+linux_arm_sha="$(tar_checksum aarch64-unknown-linux-musl)"
+linux_x64_sha="$(tar_checksum x86_64-unknown-linux-musl)"
 capture PKG_MACOS_ARM_SHA "$macos_arm_sha"
 capture PKG_LINUX_ARM_SHA "$linux_arm_sha"
 capture PKG_LINUX_X64_SHA "$linux_x64_sha"

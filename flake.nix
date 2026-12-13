@@ -179,7 +179,7 @@
                     pkgs.glibc
                   ]
                 }"
-                # PATH has to be defined so that actions that manipulate it (e.g. setup-go) don't break the environment
+                # Keep system tools on PATH when actions add their own directories.
                 "PATH=/home/runner/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
               ];
             };
@@ -200,7 +200,6 @@
               } > /etc/pam.d/sudo
               chmod u+s /sbin/sudo
 
-              # Fix 'parallel golangci-lint is running'
               mkdir -p /tmp
               chmod 1777 /tmp
 
